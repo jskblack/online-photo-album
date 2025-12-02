@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的網路相簿</title>
+    <style>
+        /* --- CSS 樣式 --- */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 20px auto;
+            background-color: #fff;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 導航欄樣式 */
+        .navbar {
+            display: flex;
+            border-bottom: 1px solid #ccc;
+            margin-bottom: 20px;
+            background-color: #eee;
+        }
+
+        .nav-item {
+            padding: 10px 20px;
+            border: 1px solid #ccc;
+            border-bottom: none;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-weight: bold;
+            background-color: #fff;
+            margin-right: -1px; /* 消除邊框間隙 */
+        }
+
+        .nav-item:hover {
+            background-color: #f0f0f0;
+        }
+
+        .nav-item.active {
+            background-color: #f4f4f4;
+            border-bottom: 1px solid #f4f4f4; /* 讓當前頁面的底部邊框消失，視覺上像被選中 */
+        }
+        
+        /* 內容區域樣式 */
+        .content {
+            padding: 20px 0;
+        }
+
+        /* 相簿列表樣式 */
+        .album-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .album-card {
+            width: 300px; /* 預設寬度 */
+            height: 200px; /* 預設高度 */
+            border: 1px solid #aaa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            background-color: #fff;
+            transition: box-shadow 0.3s, transform 0.3s;
+        }
+
+        .album-card:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transform: translateY(-5px);
+        }
+        
+        /* 相簿內容頁樣式 */
+        .album-detail h2 {
+            color: #007bff;
+        }
+        
+        .album-detail p {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+        
+        .back-button {
+            padding: 10px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 20px;
+        }
+        
+        .album-photos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .photo-placeholder {
+            width: 100%;
+            height: 150px;
+            background-color: #ccc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #666;
+            font-size: 0.8em;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="navbar">
+            <div class="nav-item active" data-page="home">首頁</div>
+            <div class="nav-item" data-page="albums">相簿集</div>
+            <div class="nav-item" data-page="upload">上傳圖檔</div>
+        </div>
+
+        <div class="content" id="app-content">
+            載入中...
+        </div>
+    </div>
+
+    <script>
+        // --- JavaScript 腳本 ---
+        
+        // 1. 模擬的相簿資料 (Dynamic Data)
+        const albumData = [
+            { id: 1, name: '日本京都之旅', photoCount: 15 },
+            { id: 2, name: '公司尾牙派對', photoCount: 8 },
+            { id: 3, name: '自製美食大集合', photoCount: 22 },
+            { id: 4, name: '家庭生活點滴', photoCount: 10 },
+            { id: 5, name: '風景攝影練習', photoCount: 5 }
+        ];
+
+        // 2. DOM 元素選取
+        const appContent = document.getElementById('app-content');
+        const navItems = document.querySelectorAll('.nav-item');
+        
+        // 3. 頁面切換邏輯
+        let currentPage = 'home'; // 預設頁面
+
+        /**
+         * 渲染相簿列表頁面
+         */
+        function renderAlbumList() {
+            appContent.innerHTML = `
+                <h2>我的相簿集</h2>
+                <div class="album-list">
+                    ${albumData.map(album => `
+                        <div class="album-card" data-album-id="${album.id}">
+                            ${album.name}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            // 為每個相簿卡片添加點擊事件監聽器
+            document.querySelectorAll('.album-card').forEach(card => {
+                card.addEventListener('click', (event) => {
+                    const albumId = parseInt(event.currentTarget.dataset.albumId);
+                    // 切換到相簿詳情頁
+                    renderAlbumDetail(albumId);
+                });
+            });
+        }
+        
+        /**
+         * 渲染特定相簿的詳情頁面
+         * @param {number} albumId - 相簿的 ID
+         */
+        function renderAlbumDetail(albumId) {
+            const album = albumData.find(a => a.id === albumId);
+            if (!album) {
+                appContent.innerHTML = '<p>找不到該相簿。</p>';
+                return;
+            }
+            
+            // 模擬相簿內的照片
+            const photos = Array.from({ length: album.photoCount }, (_, i) => i + 1);
+
+            appContent.innerHTML = `
+                <div class="album-detail">
+                    <button class="back-button" onclick="goToPage('home')">← 返回相簿集</button>
+                    <h2>相簿名稱：${album.name}</h2>
+                    <p>此相簿共有 ${album.photoCount} 張照片。</p>
+                    
+                    <div class="album-photos">
+                        ${photos.map(index => `
+                            <div class="photo-placeholder">照片 ${index} (預覽圖)</div>
+                        `).join('')}
+                    </div>
+                    
+                </div>
+            `;
+            // 更新導航列狀態
+            updateNav('home');
+        }
+
+        /**
+         * 渲染其他靜態頁面 (上傳/相簿集)
+         * @param {string} pageName - 頁面名稱 (upload/albums)
+         */
+        function renderStaticPage(pageName) {
+            let title = '';
+            let contentHTML = '';
+
+            if (pageName === 'upload') {
+                title = '上傳圖檔';
+                contentHTML = `
+                    <p>這裡是上傳圖檔的表單頁面。</p>
+                    <form style="padding: 20px; border: 1px solid #ccc;">
+                        <input type="file" multiple><br><br>
+                        <input type="text" placeholder="請輸入相簿名稱" style="padding: 5px; width: 250px;"><br><br>
+                        <button type="submit" style="padding: 8px 15px; background-color: green; color: white; border: none;">開始上傳</button>
+                    </form>
+                    <p style="margin-top: 15px; color: #666;">**注意：這只是前端模擬介面，實際檔案不會被上傳。**</p>
+                `;
+            } else if (pageName === 'albums') {
+                // '相簿集' 和 '首頁' 在這裡功能相同，都顯示列表
+                renderAlbumList();
+                return; // 直接返回，因為已經在 renderAlbumList 內處理
+            }
+            
+            appContent.innerHTML = `
+                <h2>${title}</h2>
+                ${contentHTML}
+            `;
+        }
+
+        /**
+         * 處理頁面切換的主要函數
+         * @param {string} page - 要切換到的頁面名稱 (home/albums/upload)
+         */
+        function goToPage(page) {
+            currentPage = page;
+            
+            // 更新導航列狀態
+            updateNav(page);
+
+            // 根據頁面名稱渲染內容
+            if (page === 'home' || page === 'albums') {
+                renderAlbumList();
+            } else if (page === 'upload') {
+                renderStaticPage(page);
+            }
+        }
+        
+        /**
+         * 更新導航列的 'active' 狀態
+         * @param {string} activePage - 當前啟用頁面的 data-page 值
+         */
+        function updateNav(activePage) {
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.page === activePage) {
+                    item.classList.add('active');
+                }
+            });
+            // 處理 '首頁' 和 '相簿集' 邏輯：當進入相簿詳情時，'首頁'應該保持活躍
+            if (activePage === 'home') {
+                 document.querySelector('.nav-item[data-page="home"]').classList.add('active');
+            }
+        }
+
+
+        // 4. 初始化和事件監聽
+        
+        // 導航欄點擊事件
+        navItems.forEach(item => {
+            item.addEventListener('click', (event) => {
+                const page = event.currentTarget.dataset.page;
+                goToPage(page);
+            });
+        });
+
+        // 網站載入時，預設渲染首頁 (相簿列表)
+        document.addEventListener('DOMContentLoaded', () => {
+            goToPage('home');
+        });
+
+    </script>
+</body>
+</html>
